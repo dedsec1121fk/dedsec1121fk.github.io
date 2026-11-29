@@ -1,0 +1,70 @@
+name: Publish versioned Android offline website snapshot
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-offline-website-snapshot
+  cancel-in-progress: true
+jobs:
+  snapshot:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build portable bilingual website
+        run: |
+          python3 -m pip install --disable-pip-version-check mistune==3.2.0
+          python3 scripts/build_portable_site.py --target main --output "$RUNNER_TEMP/offline-site"
+      - name: Adapt only the offline snapshot and verify archive
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, zipfile
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"offline-site"
+          assert (root/"index.html").is_file()
+          boot=root/"assets/boot.js"
+          source=boot.read_text("utf-8")
+          anchor="if(!published){state.cache={ratio:1,status:'source'};return;}"
+          assert anchor in source
+          source=source.replace(anchor,"if(location.hostname==='dedsec.offline'){state.cache={ratio:1,status:'embedded-zip'};return;}\n  "+anchor,1)
+          source=source.replace("function failure(reason){if(done||failed)return;","function failure(reason){if(done||failed)return;if(location.hostname==='dedsec.offline'){state.errors.push(reason);dismiss('degraded');return;}",1)
+          source=source.replace("if(root.dataset.accountEmbedded==='true')","if(location.hostname==='dedsec.offline')foreground=false;\nif(root.dataset.accountEmbedded==='true')",1)
+          assert "embedded-zip" in source
+          boot.write_text(source,"utf-8")
+          metadata={"revision":os.environ["GITHUB_SHA"],"schema":1}
+          (root/".dedsec-source.json").write_text(json.dumps(metadata),"utf-8")
+          target=Path(os.environ["RUNNER_TEMP"])/"dedsec-offline-website.zip"
+          with zipfile.ZipFile(target,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
+              for file in sorted(root.rglob("*")):
+                  if file.is_file():archive.write(file,file.relative_to(root).as_posix())
+          assert 1024<target.stat().st_size<=240*1024*1024
+          with zipfile.ZipFile(target) as archive:
+              assert archive.testzip() is None
+              assert sum(i.file_size for i in archive.infolist())<950000000
+              assert len(archive.infolist())<50000
+          PY
+      - name: Publish immutable revision snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="offline-site-$GITHUB_SHA"
+          file="$RUNNER_TEMP/dedsec-offline-website.zip"
+          sha="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+          size="$(stat -c %s "$file")"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" "$file" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "Offline website snapshot $GITHUB_SHA" --notes "Portable public website snapshot for DedSec Launcher. No live accounts or native application code."
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" | jq -e --arg sha "$sha" --argjson size "$size" 'any(.assets[]; .name=="dedsec-offline-website.zip" and .state=="uploaded" and .size==$size and .digest==$sha)' >/dev/null
