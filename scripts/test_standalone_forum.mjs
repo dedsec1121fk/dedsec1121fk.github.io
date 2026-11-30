@@ -6,6 +6,7 @@ const db=new DatabaseSync(':memory:');
 db.exec(readFileSync(new URL('../forum-worker/schema.sql',import.meta.url),'utf8'));
 db.exec(readFileSync(new URL('../forum-worker/migrations/0002_expand_community.sql',import.meta.url),'utf8'));
 db.exec(readFileSync(new URL('../forum-worker/migrations/0003_topic_tags.sql',import.meta.url),'utf8'));
+db.exec(readFileSync(new URL('../forum-worker/migrations/0004_reputation.sql',import.meta.url),'utf8'));
 class Statement {
  constructor(sql,args=[]){this.sql=sql;this.args=args;}
  bind(...args){return new Statement(this.sql,args);}
@@ -111,6 +112,32 @@ assert.equal(viewed.status,200);
 assert.equal(viewed.data.posts.length,1);
 assert.equal(viewed.data.posts[0].author,'Alice_123');
 assert(viewed.data.topic.tags.includes('generator'));
+const postId=viewed.data.posts[0].id;
+const vote=(value,reason,memberCookie,memberCsrf)=>request('vote',{method:'POST',cookie:memberCookie,csrf:memberCsrf,body:{postId,value,reason}});
+assert.equal((await vote(1,'Helpful example')).status,401);
+assert.equal((await vote(1,'Helpful example',cookie,csrf)).status,403);
+const voter=await request('register',{method:'POST',body:{handle:'Bob_456',password:'another safe test password'}});
+assert.equal(voter.status,201);
+const vc=voter.cookie,vt=voter.data.csrf;
+assert.equal((await vote(1,'Helpful example',vc)).status,403);
+assert.equal((await vote(1,' ',vc,vt)).status,400);
+assert.equal((await vote(0,'Helpful example',vc,vt)).status,400);
+assert.equal((await vote(1,'Helpful example',vc,vt)).status,200);
+assert.equal((await request('me',{cookie})).data.level,1);
+let rated=(await request('topic?id='+created.data.id)).data.posts[0];
+assert.equal(rated.score,1);
+assert.equal(rated.level,1);
+assert.equal(rated.votes[0].reason,'Helpful example');
+assert.equal((await vote(1,'Updated explanation',vc,vt)).status,200);
+assert.equal((await request('me',{cookie})).data.level,1);
+assert.equal(db.prepare('SELECT count(*) n FROM forum_votes WHERE post_id=?').get(postId).n,1);
+assert.equal((await vote(-1,'Needs clarification',vc,vt)).status,200);
+assert.equal((await request('me',{cookie})).data.level,-1);
+rated=(await request('topic?id='+created.data.id)).data.posts[0];
+assert.equal(rated.score,-1);
+assert.equal(rated.votes[0].reason,'Needs clarification');
+assert.equal(rated.votes[0].author,'Bob_456');
+
 const createdReply=await request('reply',{method:'POST',cookie,csrf,body:{topicId:created.data.id,body:'A generator yields one value at a time.'}});
 assert.equal(createdReply.status,201,JSON.stringify(createdReply.data));
 const afterReply=await request('topic?id='+created.data.id);
@@ -134,4 +161,14 @@ const snapshot=await request('categories');
 assert.equal(snapshot.data.categories.find(x=>x.slug==='development').topics,1);
 assert.equal(snapshot.data.categories.find(x=>x.slug==='development').posts,2);
 assert.equal((await request('health',{method:'GET'})).status,404);
-console.log('STANDALONE_TEST_FORUM_OK: 52 categories, 208 subforums, forum search filters, CORS, registration, CSRF, topics, reply, reports, deletion, login and logout');
+const health=await worker.fetch(new Request(ORIGIN+'/health'),env);
+assert.equal(health.status,200);
+assert.equal((await health.json()).schema,'reputation');
+const unconfigured=await worker.fetch(new Request(ORIGIN+'/health'),{});
+assert.equal(unconfigured.status,503);
+db.exec('DROP TABLE forum_votes');
+const oldSchema=await worker.fetch(new Request(ORIGIN+'/health'),env);
+assert.equal(oldSchema.status,503);
+assert.equal((await oldSchema.json()).status,'database_schema_unavailable');
+
+console.log('STANDALONE_TEST_FORUM_OK: 52 categories, 208 subforums, forum search filters, CORS, registration, CSRF, topics, reply, reasoned votes, vote replacement, reputation, reports, deletion, login and logout');

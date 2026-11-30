@@ -161,7 +161,7 @@
  }
  function wrapper(html){
   const session=auth?.signedIn?
-    '<span>'+esc(auth.handle)+'</span><button data-action="profile">'+esc(T.profile)+'</button><button data-action="logout">'+esc(T.signout)+'</button>':
+    '<span>'+esc(auth.handle)+' · '+(lang==='el'?'Επίπεδο ':'Level ')+Number(auth.level||0)+'</span><button data-action="profile">'+esc(T.profile)+'</button><button data-action="logout">'+esc(T.signout)+'</button>':
     '<span>'+esc(T.guest)+'</span><button data-action="login">'+esc(T.signin)+'</button><button data-action="register">'+esc(T.signup)+'</button>';
   root.innerHTML='<div class="forum-page">'+
    '<div class="forum-topline"><div id="forum-auth">'+session+'</div></div>'+
@@ -245,13 +245,15 @@
      {label:lang==='el'?data.topic.section_el:data.topic.section_en,url:href.section(data.topic.section_slug)}];
     const posts=data.posts.map((p,i)=>'<article class="forum-post" id="post-'+esc(p.id)+'">'+
      '<aside class="forum-author"><div class="avatar" aria-hidden="true">'+esc((p.author||'?').slice(0,1).toUpperCase())+'</div>'+
-     '<div><strong>'+esc(p.author)+'</strong><small>'+esc(T.forumMember)+'</small></div></aside>'+
+     '<div><strong>'+esc(p.author)+'</strong><small>'+esc(T.forumMember)+' · '+(lang==='el'?'Επίπεδο ':'Level ')+Number(p.level||0)+'</small></div></aside>'+
      '<div class="forum-post-content"><header class="post-header"><span>#'+((data.page-1)*20+i+1)+'</span><time>'+esc(age(p.created_at))+'</time></header>'+
      '<div class="post-body">'+esc(p.body)+'</div>'+
      '<div class="post-actions"><button data-action="quote" data-id="'+esc(p.id)+'" '+(data.topic.locked?'disabled':'')+'>'+esc(T.quote)+'</button>'+
+     (p.deleted||!p.author_id||p.author_id===auth.userId?'':'<button data-action="vote" data-value="1" data-id="'+esc(p.id)+'" aria-label="'+(lang==='el'?'Θετική ψήφος':'Positive vote')+'">+</button><button data-action="vote" data-value="-1" data-id="'+esc(p.id)+'" aria-label="'+(lang==='el'?'Αρνητική ψήφος':'Negative vote')+'">−</button>')+
+     (p.deleted?'':'<span>'+Number(p.score||0)+'</span>')+
      (p.deleted?'':'<button data-action="report" data-id="'+esc(p.id)+'">'+esc(T.report)+'</button>')+
      (auth.signedIn&&p.author_id===auth.userId?'<button data-action="delete" data-id="'+esc(p.id)+'">'+esc(T.delete)+'</button>':'')+
-     '</div></div></article>').join('');
+     '</div>'+((p.votes||[]).map(v=>'<div class="post-body"><strong>'+esc(v.author)+' '+(v.value===1?'+':'−')+'</strong> '+esc(v.reason)+'</div>').join(''))+'</div></article>').join('');
     wrapper(bread(crumb)+'<div class="thread-header"><h2>'+esc(data.topic.title)+'</h2>'+
      '<div class="thread-meta">'+esc(age(data.topic.created_at))+' · '+esc(String(data.total))+' '+esc(T.posts)+'</div>'+topicTags(data.topic.tags,data.topic.category_slug)+
      '<div class="thread-actions"><button data-action="reply" '+(data.topic.locked?'disabled':'')+'>'+esc(data.topic.locked?T.topicLocked:T.answer)+'</button></div></div>'+
@@ -376,6 +378,14 @@
    const post=selected?.posts?.find(x=>x.id===el.dataset.id);
    if(post)modalForm('reply','> '+post.author+':\n> '+post.body.replaceAll('\n','\n> ')+'\n\n');
    return;
+  }
+  if(action==='vote'){
+   if(!auth.signedIn){notify(T.accountNeeded);modalForm('login');return;}
+   const value=Number(el.dataset.value),reason=prompt(lang==='el'?'Εξήγησε γιατί συμφωνείς ή διαφωνείς:':'Explain why you like or dislike this post:');
+   if(reason===null)return;
+   if(reason.trim().length<3||reason.trim().length>1000){notify(lang==='el'?'Απαιτείται αιτιολόγηση (3–1000 χαρακτήρες).':'A reason of 3–1000 characters is required.');return;}
+   el.disabled=true;
+   try{await api('vote','POST',{postId:el.dataset.id,value,reason});await render();}catch(e){notify(e.message);}finally{el.disabled=false;}return;
   }
   if(action==='report'){
    if(!auth.signedIn){notify(T.accountNeeded);modalForm('login');return;}

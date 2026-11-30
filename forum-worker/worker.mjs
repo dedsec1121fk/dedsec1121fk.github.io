@@ -90,7 +90,7 @@ async function openSession(env,user){
 }
 async function authentication(req,env,path){
  if(path==='me'&&req.method==='GET'){
-  try{const s=await member(req,env);return json(sessionBody(s));}
+  try{const s=await member(req,env);return json({...sessionBody(s),level:(await one(env,'SELECT coalesce(sum(v.value),0) AS level FROM forum_votes v JOIN forum_posts p ON p.id=v.post_id WHERE p.author_id=? AND p.deleted=0',s.id)).level});}
   catch(e){if(e.message==='sign_in_required')return json({signedIn:false,registered:false});throw e;}
  }
  if(req.method!=='POST'&&req.method!=='DELETE')fail('method_not_allowed',405);
@@ -299,9 +299,12 @@ async function forum(req,env,part){
    const page=pageNumber(q.get('page'));
    const total=(await one(env,'SELECT count(*) n FROM forum_posts WHERE topic_id=?',topicId)).n;
    const posts=await rows(env,`SELECT p.id,p.body,p.created_at,p.edited_at,p.deleted,
-     p.author_id,coalesce(m.handle,'Deleted member') AS author
+     p.author_id,coalesce(m.handle,'Deleted member') AS author,
+     (SELECT coalesce(sum(v.value),0) FROM forum_votes v JOIN forum_posts ap ON ap.id=v.post_id WHERE ap.author_id=p.author_id AND ap.deleted=0) AS level,
+     (SELECT coalesce(sum(v.value),0) FROM forum_votes v WHERE v.post_id=p.id) AS score
      FROM forum_posts p LEFT JOIN forum_members m ON m.id=p.author_id
      WHERE p.topic_id=? ORDER BY p.created_at,p.id LIMIT 20 OFFSET ?`,topicId,(page-1)*20);
+   for(const p of posts){p.votes=p.deleted?[]:await rows(env,'SELECT v.value,v.reason,m.handle AS author FROM forum_votes v JOIN forum_members m ON m.id=v.voter_id WHERE v.post_id=? ORDER BY v.updated_at DESC LIMIT 100',p.id);}
    const tags=(await rows(env,'SELECT tag FROM forum_topic_tags WHERE topic_id=? ORDER BY tag',topicId)).map(x=>x.tag);
    return json({topic:{...topic,tags},posts,page,pages:Math.max(1,Math.ceil(total/20)),total});
   }
@@ -346,6 +349,16 @@ async function forum(req,env,part){
    env.DB.prepare('UPDATE forum_topics SET updated_at=? WHERE id=?').bind(created,b.topicId)
   ]);
   return json({id:postId},201);
+ }
+ if(part==='vote'&&method==='POST'){
+  if(!validId(b.postId)||![-1,1].includes(b.value))fail('invalid_vote');
+  const reason=checked(b.reason,3,1000,'invalid_reason');
+  const post=await one(env,'SELECT author_id FROM forum_posts WHERE id=? AND deleted=0',b.postId);
+  if(!post||!post.author_id)fail('post_not_found',404);
+  if(post.author_id===s.id)fail('self_vote',403);
+  await rate(env,'vote',s.id,40,3600);
+  await run(env,'INSERT INTO forum_votes(post_id,voter_id,value,reason,updated_at) SELECT id,?,?,?,? FROM forum_posts WHERE id=? AND deleted=0 AND author_id IS NOT NULL AND author_id<>? ON CONFLICT(post_id,voter_id) DO UPDATE SET value=excluded.value,reason=excluded.reason,updated_at=excluded.updated_at',s.id,b.value,reason,iso(),b.postId,s.id);
+  return json({voted:true});
  }
  if(part==='report'&&method==='POST'){
   if(!validId(b.postId))fail('invalid_post');
@@ -395,7 +408,18 @@ export default{
  async fetch(req,env){
   try{
    const u=new URL(req.url),path=u.pathname;
-   if(path==='/health')return json({ok:Boolean(env.DB&&env.RATE_SECRET),service:'dedsec-test-forum'});
+   if(path==='/health'){
+    if(!env.DB||!env.RATE_SECRET)return json({ok:false,service:'dedsec-forum',status:'configuration_required'},503);
+    try{
+     await one(env,`SELECT (SELECT count(*) FROM forum_categories) AS categories,
+       (SELECT count(*) FROM forum_sections) AS sections,
+       (SELECT count(*) FROM forum_topic_tags WHERE 0) AS tags_schema,
+       (SELECT count(*) FROM forum_votes WHERE 0) AS votes_schema`);
+     return json({ok:true,service:'dedsec-forum',schema:'reputation'});
+    }catch(e){
+     return json({ok:false,service:'dedsec-forum',status:'database_schema_unavailable'},503);
+    }
+   }
    if(!env.DB||!env.RATE_SECRET)return json({error:'forum_configuration_required'},503);
    if(path.startsWith('/api/forum/')){
     const response=await forum(req,env,path.slice('/api/forum/'.length));
