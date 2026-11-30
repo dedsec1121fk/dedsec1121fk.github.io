@@ -423,3 +423,25 @@ html body #app.is-home .desktop-home .app-grid>.app-icon-btn{flex:0 0 calc((100%
 .other-projects-list,.save-links-list {display:grid;gap:1rem;padding-inline-start:1.3rem;}
 .other-projects-list li,.save-links-list li {min-width:0;overflow-wrap:anywhere;}
 .other-projects-list h3 {margin-bottom:.35rem;}
+
+/* Original homepage groups and full-color icons; scoped to the reference home. */
+@layer reference-home {
+ html body #app.is-home .reference-home .launcher-group{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:clamp(40px,8vw,90px) auto!important;max-width:100%!important}
+ html body #app.is-home .reference-home .launcher-group-heading{padding:0!important;margin:0 auto 18px!important;text-align:center!important;background:none!important;border:0!important;box-shadow:none!important}
+ html body #app.is-home .reference-home .launcher-group-heading h2{font:700 clamp(20px,5.3vw,32px)/1.24 Arial,sans-serif!important;letter-spacing:normal!important;color:inherit!important}
+ html body #app.is-home .reference-home .launcher-group-heading h2::before,html body #app.is-home .reference-home .launcher-group-heading h2::after{content:none!important;display:none!important}
+ html body #app.is-home .reference-home .launcher-group-heading p{font:400 clamp(13px,3.3vw,19px)/1.45 Arial,sans-serif!important;text-align:center!important;color:inherit!important}
+ html body #app.is-home .reference-home .hardware-categories{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:stretch!important;gap:clamp(10px,3vw,18px)!important;margin:0 auto!important;padding:0!important;max-width:100%!important}
+ html body #app.is-home .reference-home .hardware-categories>.app-icon-btn{flex:0 0 calc((100% - 54px)/4)!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;min-width:0!important;min-height:clamp(108px,28vw,154px)!important;width:auto!important;height:auto!important;padding:10px 4px!important;gap:10px!important;background:transparent!important;clip-path:none!important;border:1px solid #8862b2!important;border-radius:0!important;box-shadow:0 0 9px #8760b233!important;isolation:auto!important}
+ html body #app.is-home .reference-home .hardware-categories>.app-icon-btn::before,html body #app.is-home .reference-home .hardware-categories>.app-icon-btn::after{content:none!important;display:none!important}
+ html body #app.is-home .reference-home .hardware-categories .app-icon{width:clamp(42px,12vw,62px)!important;height:clamp(42px,12vw,62px)!important;flex:none!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important}
+ html body #app.is-home .reference-home .hardware-categories .app-icon svg.pixel-glyph{width:100%!important;height:100%!important;fill:initial!important;stroke:none!important;filter:none!important;opacity:1!important}
+ html body #app.is-home .reference-home .hardware-categories .app-icon svg.pixel-glyph *{stroke-width:initial!important;filter:none!important}
+ html body #app.is-home .reference-home .hardware-categories .app-label{font:700 clamp(11px,3vw,16px)/1.45 Arial,sans-serif!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;color:inherit!important}
+ html body #app.is-home .reference-home .hardware-categories>.app-icon-btn:focus-visible{outline:2px solid currentColor!important;outline-offset:2px!important}
+ @media(max-width:760px){html body #app.is-home .reference-home .hardware-categories>.app-icon-btn{flex-basis:calc((100% - 2 * clamp(10px,3vw,18px))/3)!important}}
+}
+.articles-page .project-article-list{list-style:disc;padding-inline-start:1.4rem;max-width:58rem;margin:1rem auto;display:grid;gap:1rem}
+.articles-page .project-article-list li{overflow-wrap:anywhere}
+.articles-page .project-article-list h3{margin:0 0 .35rem}
+.articles-page .project-article-list a{text-decoration:underline}

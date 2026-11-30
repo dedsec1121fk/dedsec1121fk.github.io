@@ -1,4 +1,4 @@
-@import url("../../assets/galaxy.css");
+@import url("../../assets/galaxy.css?v=20261129-layout");
 @import url("../../assets/clean-skin.css");
 /* One coherent DedSec theme for the imported full site. Applied after original site styles. */
 html{scroll-behavior:auto!important;scroll-padding-top:85px}

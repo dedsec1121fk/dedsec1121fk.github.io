@@ -1,3 +1,105 @@
+/* First important layer: resolve legacy skin conflicts without changing the
+   original homepage groups or removing document styling and navigation checks. */
+@layer dedsec-test-layout;
+@import url("hardware.css?v=20261129-layout");
+@layer dedsec-test-layout {
+  html body:is(.theme-dark,.theme-light,.merged-dark,.merged-light) {
+    --test-plate-line: #8862b2;
+    --test-plate-corner: #c99ef1;
+  }
+  html body:is(.theme-light,.merged-light) {
+    --test-plate-line: #765495;
+    --test-plate-corner: #8862b2;
+  }
+  @media(max-width:760px) {
+    html body :is(#topbar,.merged-topbar) :is(.nav-actions,.merged-actions) {
+      display:grid!important; grid-template-columns:repeat(4,minmax(0,1fr))!important;
+      align-items:center!important; width:100%!important; box-sizing:border-box!important;
+    }
+    html body :is(#topbar,.merged-topbar) :is(.nav-actions,.merged-actions)>:is(a,button) {
+      width:100%!important; min-width:0!important; max-width:none!important;
+      margin:0!important; box-sizing:border-box!important; padding-inline:3px!important;
+    }
+  }
+  html body #app.is-home .reference-home .launcher-group {
+    background:transparent!important; border:0!important; border-radius:0!important;
+    box-shadow:none!important; padding:0!important;
+    margin:clamp(40px,8vw,90px) auto!important;
+  }
+  html body #app.is-home .reference-home .app-grid.hardware-categories {
+    display:flex!important; flex-wrap:wrap!important; justify-content:center!important;
+    align-items:stretch!important; gap:clamp(10px,3vw,18px)!important;
+    width:100%!important; max-width:100%!important; padding:0!important; margin:0 auto!important;
+    --tile-gap:clamp(10px,3vw,18px);
+  }
+  html body #app.is-home .reference-home .app-grid.hardware-categories>.app-icon-btn {
+    flex:0 0 calc((100% - 3 * var(--tile-gap))/4)!important;
+    grid-column:auto!important; grid-row:auto!important; width:auto!important; min-width:0!important;
+    max-width:none!important; height:auto!important; min-height:clamp(108px,28vw,154px)!important;
+    margin:0!important; padding:10px 4px!important; box-sizing:border-box!important;
+    display:flex!important; flex-direction:column!important; justify-content:center!important;
+    align-items:center!important; gap:10px!important;
+    background:transparent!important; background-image:none!important;
+    border:1px solid var(--test-plate-line)!important; border-radius:0!important;
+    clip-path:none!important; box-shadow:0 0 9px #8760b233!important;
+  }
+  html body #app.is-home .reference-home .app-grid.hardware-categories>.app-icon-btn::before,
+  html body #app.is-home .reference-home .app-grid.hardware-categories>.app-icon-btn::after {
+    content:none!important; display:none!important;
+  }
+  html body #app.is-home .reference-home .hardware-categories .app-icon {
+    width:clamp(42px,12vw,62px)!important; height:clamp(42px,12vw,62px)!important;
+    flex:none!important; margin:0!important;
+  }
+  html body #app.is-home .reference-home .hardware-categories .app-icon svg.pixel-glyph {
+    width:100%!important; height:100%!important; stroke:none!important; filter:none!important;
+    fill:none!important; opacity:1!important;
+  }
+  @media(max-width:760px) {
+    html body #app.is-home .reference-home .app-grid.hardware-categories>.app-icon-btn {
+      flex-basis:calc((100% - 2 * var(--tile-gap))/3)!important;
+    }
+  }
+  html body:is(.merged-dark,.merged-light) :is(.page-content,.main-content)
+    :is(.content-section,.feature-card,.note,.platform-install-card,.faq-card,.guide-card,.tool-card,.assistance-card,.code-container,.tool-description),
+  html body:is(.merged-dark,.merged-light) :is(.category-header,.tool-header) {
+    background-color:transparent!important;
+    background-image:linear-gradient(135deg,var(--test-plate-corner) 0 8px,transparent 8px),linear-gradient(315deg,var(--test-plate-corner) 0 8px,transparent 8px)!important;
+    border:1px solid var(--test-plate-line)!important; border-radius:0!important;
+    clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)!important;
+    box-sizing:border-box!important;
+  }
+  /* A single downloadable guide is not a multi-column feature grid. */
+  html body:is(.merged-dark,.merged-light) .guide-pdf-grid {
+    display:flex!important; flex-direction:column!important; align-items:center!important;
+    justify-content:center!important; width:100%!important; max-width:720px!important;
+    min-width:0!important; box-sizing:border-box!important; margin:22px auto 18px!important;
+    padding:0!important; gap:0!important;
+  }
+  html body:is(.merged-dark,.merged-light) .guide-pdf-grid > .guide-pdf-download-card {
+    display:flex!important; flex-direction:column!important; align-items:center!important;
+    justify-content:center!important; text-align:center!important; float:none!important;
+    width:100%!important; max-width:100%!important; min-width:0!important;
+    height:auto!important; margin:0 auto!important; padding:clamp(16px,4vw,28px)!important;
+    gap:12px!important; box-sizing:border-box!important; transform:none!important;
+  }
+  html body:is(.merged-dark,.merged-light) .guide-pdf-download-card
+    :is(.ebook-badge,.feature-icon-wrapper,.feature-title,.feature-description,.feature-cta) {
+    align-self:center!important; text-align:center!important; max-width:100%!important;
+    min-width:0!important; margin:0 auto!important; overflow-wrap:anywhere!important;
+  }
+  html body:is(.merged-dark,.merged-light) .guide-pdf-download-card :is(.ebook-badge,.feature-cta) {
+    justify-content:center!important; flex-wrap:wrap!important;
+  }
+  html body:is(.merged-dark,.merged-light) .guide-pdf-download-card::before,
+  html body:is(.merged-dark,.merged-light) .guide-pdf-download-card::after {
+    content:none!important; display:none!important; animation:none!important;
+  }
+  html body :is(.categories-container,#faq-container) {
+    display:flex!important; flex-direction:column!important; gap:12px!important;
+    overflow:visible!important; background:transparent!important; border:0!important;
+  }
+}
 /* Canonical lightweight galaxy for both the desktop and all imported HTML. */
 html body.theme-dark,html body.merged-dark{
  color-scheme:dark!important;

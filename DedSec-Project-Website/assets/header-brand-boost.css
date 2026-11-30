@@ -1,4 +1,5 @@
-
+/* Test-only visual parity: 20% larger DedSec brand on the homepage and Forum.
+   Both pages load this LAST so earlier legacy skins cannot shrink the header. */
 html body #topbar.topbar #brand.brand{
   align-items:center!important;
   gap:12px!important;
@@ -72,7 +73,8 @@ html body #topbar.topbar #brand.brand span{
     width:36px!important;
     height:36px!important;
   }
-  
+  /* Keep the requested 20% boost at normal phone widths, but preserve the
+     navigation row on narrow 320px devices. */
   html body #topbar.topbar #brand.brand span{
     font-size:clamp(20px,6.67vw,24px)!important;
   }

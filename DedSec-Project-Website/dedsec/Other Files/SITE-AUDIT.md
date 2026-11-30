@@ -4,5 +4,5 @@
 - Installation documentation supports Termux on Android, Ubuntu, Kali Linux, and Linux Mint.
 - Assistance includes dedicated Linux setup, path, repair, and update guides.
 - The tool catalog documents platform support and per-system save paths for all 87 actual tool/script entries.
-- Credits include `Help By: zyxen.gr Systems Engineered` directly after the creator credit.
+- Contact and Credits pages use the same EN/EL contributor list, with the creator credited first.
 - Removed legacy learning routes are no longer published or indexed.

@@ -1,4 +1,5 @@
-
+/* One search experience for DedSec Test pages and public Forum topics.
+   Advanced filters live in the existing navigation search panel, not inside Forum. */
 #topbar #unified-search-filters{
  display:block;
  box-sizing:border-box;

@@ -1,4 +1,5 @@
-
+/* DedSec Test unified search: existing site search plus public Forum topics.
+ * Public GET only, no credentials, cookies or personal member data transferred. */
 (function(){
  'use strict';
  const endpoint='https://dedsec-forum.dedsec-project.workers.dev';

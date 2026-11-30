@@ -26,7 +26,7 @@ function applyNavContrast(){
 function updateTheme(){
  document.body.classList.remove("merged-light","merged-dark","light-theme","dark-theme");
  document.body.classList.add(mode==="light"?"merged-light":"merged-dark",mode==="light"?"light-theme":"dark-theme");
- var b=document.getElementById("merged-theme");if(b){b.innerHTML=mode==="light"?"<svg class=\"ds-nav-glyph\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4.1\"/><path d=\"M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4\"/></svg>":"<svg class=\"ds-nav-glyph\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M20.7 16.1A8.9 8.9 0 0 1 7.9 3.3a9.2 9.2 0 1 0 12.8 12.8Z\"/></svg>";b.setAttribute("aria-label",mode==="light"?"Switch to dark galaxy":"Switch to lavender galaxy");}
+ var b=document.getElementById("merged-theme");if(b){b.innerHTML=mode==="light"?"<svg class=\"ds-nav-glyph\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4.1\"/><path d=\"M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4\"/></svg>":"<svg class=\"ds-nav-glyph\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M20.7 16.1A8.9 8.9 0 0 1 7.9 3.3a9.2 9.2 0 1 0 12.8 12.8Z\"/></svg>";b.setAttribute("aria-label",lang==="gr"?(mode==="light"?"Εναλλαγή σε σκοτεινό θέμα":"Εναλλαγή σε φωτεινό θέμα"):(mode==="light"?"Switch to dark theme":"Switch to light theme"));b.title=b.getAttribute("aria-label");}
  var logo=document.querySelector(".merged-brand img");
  if(logo){var source=logo.getAttribute("src")||"",next=source.replace(/(?:Black|White)(?:%20| )Purple(?:%20| )Butterfly(?:%20| )Logo\.jpeg/i,(mode==="light"?"White":"Black")+"%20Purple%20Butterfly%20Logo.jpeg");if(next!==source)logo.setAttribute("src",next);}
  var l=document.getElementById("merged-lang");if(l)l.textContent=lang==="gr"?"English":"Ελληνικά";
@@ -38,10 +38,21 @@ function updateTheme(){
  decorateArticleLinks();
 }
 function hrefLanguage(){
- var path=location.pathname;var marker="/dedsec/",p=path.indexOf(marker);if(p<0)return null;
- var start=path.slice(0,p+marker.length),rest=path.slice(p+marker.length);
- if(rest.startsWith("el/"))return start+rest.slice(3);
- return start+"el/"+rest;
+ var path=location.pathname;var marker="/dedsec/",p=path.indexOf(marker);
+ if(p>=0){
+  var start=path.slice(0,p+marker.length),rest=path.slice(p+marker.length);
+  return rest.startsWith("el/")?start+rest.slice(3):start+"el/"+rest;
+ }
+ // Published compatibility aliases retain the same English/Greek structure.
+ var match=path.match(/^(.*?\/)(el\/)?((?:Pages|Assistance)\/[^/]+\.html)$/);
+ if(!match)return null;
+ return match[1]+(match[2]?"":"el/")+match[3];
+}
+function languageDestination(path,target){
+ var url=new URL(path,location.href);
+ url.search=location.search;url.hash=location.hash;
+ if(url.searchParams.has("contentlang"))url.searchParams.set("contentlang",target);
+ return url.href;
 }
 /* Imported guide titles/subtitles follow the same final punctuation as
    root knowledge headings without touching commands, list items or links. */
@@ -168,19 +179,23 @@ window.copyToClipboard=function(button,id){
  var node=document.getElementById(id);
  return copyGuideText(button,node?node.textContent:"");
 };
-/* Legacy CSS is large and loads in several layers. Lock transparent
-   article surfaces inline with !important, so late old rules cannot repaint
-   random cards in long Greek or English assistance articles. */
-function keepArticleSurfacesTransparent(){
- var selector=".page-content :is(.modal-disclaimer,.feature-card,.content-section,.note,.platform-install-card,.code-container,.copy-btn,.faq-card,.faq-item,.guide-card,.tool-card,.btn,.button,.assistance-guide-section,.assistance-code,.platform-install-body,.info-card,.academy-card,.tool-item,.category,.category-header,.tool-header,.tool-description,.tools-list)";
+/* Keep the shared hardware skin authoritative. The previous blanket inline
+   reset overrode the angular CSS plates on every imported page. Apply the
+   plate contract only to document cards and accordion headers; other controls
+   stay flat and transparent. Theme colors come from live CSS variables. */
+function applyArticleSurfaceSkin(){
+ var plateSelector=".content-section,.feature-card,.note,.platform-install-card,.faq-card,.guide-card,.tool-card,.assistance-card,.code-container,.tool-description,.category-header,.tool-header";
+ var flatSelector=".modal-disclaimer,.copy-btn,.faq-item,.btn,.button,.assistance-guide-section,.assistance-code,.platform-install-body,.info-card,.academy-card,.tool-item,.category,.tools-list";
+ var selector=":is(.page-content,.main-content) :is("+plateSelector+","+flatSelector+")";
  document.querySelectorAll(selector).forEach(function(node){
-  node.style.setProperty("background","transparent","important");
+  var plate=node.matches(plateSelector);
   node.style.setProperty("background-color","transparent","important");
-  node.style.setProperty("background-image","none","important");
-  var shell=node.matches(".content-section,.feature-card,.note,.tip,.warning,.platform-install-card,.tool-item,.category,.faq-card,.code-container,.assistance-guide-section,details,.guide-card");
-  node.style.setProperty("border",shell?"1px solid var(--glow-line)":"0","important");
-  node.style.setProperty("box-shadow",shell?"0 0 9px var(--glow-halo)":"none","important");
+  node.style.setProperty("background-image",plate?"linear-gradient(135deg,var(--test-plate-corner,#c99ef1) 0 8px,transparent 8px),linear-gradient(315deg,var(--test-plate-corner,#c99ef1) 0 8px,transparent 8px)":"none","important");
+  node.style.setProperty("border",plate?"1px solid var(--test-plate-line,#8862b2)":"0","important");
+  node.style.setProperty("clip-path",plate?"polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)":"none","important");
+  node.style.setProperty("box-shadow","none","important");
   node.style.setProperty("border-radius","0","important");
+  node.style.setProperty("box-sizing","border-box","important");
   node.style.setProperty("transition","none","important");
   node.style.setProperty("animation","none","important");
   if(node.matches("a.btn,a.button")){
@@ -280,7 +295,7 @@ function ready(){
  if((saved==="en"||saved==="gr")&&saved!==lang){
   var languageHref=hrefLanguage();
   if(languageHref&&languageHref!==location.pathname){
-   location.replace(languageHref+location.search+location.hash);
+   location.replace(languageDestination(languageHref,saved));
    return;
   }
  }
@@ -290,10 +305,10 @@ function ready(){
  combineFoundersSubsections();
  initArticleAccordions();
  initCopyButtons();
- keepArticleSurfacesTransparent();
+ applyArticleSurfaceSkin();
  decorateArticleLinks();
  // Some imported pages perform final button/hero styling at the end of load.
- function finalizeVisualSkin(){keepArticleSurfacesTransparent();decorateArticleLinks();}
+ function finalizeVisualSkin(){applyArticleSurfaceSkin();decorateArticleLinks();}
  if(document.readyState==="complete")finalizeVisualSkin();
  else window.addEventListener("load",finalizeVisualSkin,{once:true});
  var bt=document.getElementById("merged-theme"),bl=document.getElementById("merged-lang");
@@ -316,7 +331,7 @@ function ready(){
  if(existingSearch&&home)existingSearch.href=home.href.split("#")[0].split("?")[0]+"?search=1#library";
  applyNavContrast();
  if(bt)bt.addEventListener("click",function(){mode=mode==="dark"?"light":"dark";prefSave("theme",mode);updateTheme();});
- if(bl)bl.addEventListener("click",function(){lang=lang==="gr"?"en":"gr";prefSave("language",lang);var u=hrefLanguage();if(u)location.href=u;else updateTheme();});
+ if(bl)bl.addEventListener("click",function(){lang=lang==="gr"?"en":"gr";prefSave("language",lang);var u=hrefLanguage();if(u)location.href=languageDestination(u,lang);else updateTheme();});
  document.querySelectorAll(".merged-footer [data-en][data-gr]").forEach(function(x){x.textContent=x.getAttribute(lang==="gr"?"data-gr":"data-en");});
 
  // Seven-tap Easter egg is reversible without browser modal dialogs.
