@@ -45,8 +45,8 @@ if not all(s in html for s in ('id="nav-theme-switcher"', 'id="nav-lang-switcher
     errors.append("Missing main navigation/footer elements")
 galaxy = (ROOT / "assets/galaxy.css").read_text(encoding="utf-8")
 import_css = (ROOT / "dedsec/Assets/merged-retro.css").read_text(encoding="utf-8")
-if 'href="assets/galaxy.css"' not in html or '@import url("../../assets/galaxy.css")' not in import_css:
-    errors.append("Root and imported pages must share one galaxy theme")
+if not re.search(r'href="assets/galaxy\.css(?:\?[^"]+)?"', html) or not re.search(r'@import\s+url\("\.\./\.\./assets/galaxy\.css(?:\?[^"]+)?"\)', import_css):
+    errors.append("Root and imported pages must share one theme stylesheet")
 if not all(x in galaxy for x in ('html body.theme-dark', 'html body.theme-light', 'html body.merged-dark', 'html body.merged-light', 'background-attachment:fixed')):
     errors.append("One or more light/dark galaxy combinations missing")
 if "repeat(3,minmax(0,1fr))!important" not in css or "(orientation:portrait)" not in css or "(orientation:landscape)" not in css:
@@ -326,14 +326,15 @@ for p in imported:
     if content.count('class="merged-footer"') != 1:
         errors.append("Duplicate or missing site footer: " + str(relative))
 # Link previews must be in static HTML, not injected by client-side JavaScript.
-social_image = "https://ded-sec.space/Test/DedSec-Project-Website/dedsec/Assets/Images/og/og-dark.jpg"
+# Canonical source metadata on the production branch uses the public origin.
+public_root = "https://ded-sec.space/"
+social_image = public_root + "dedsec/Assets/Images/og/og-dark.jpg"
 if not (ROOT / "dedsec/Assets/Images/og/og-dark.jpg").is_file():
     errors.append("Bundled social card JPEG missing")
 for page in [ROOT / "index.html", *imported, ROOT / "TikDev.html"]:
     markup = page.read_text(encoding="utf-8", errors="replace")
     rel = page.relative_to(ROOT).as_posix()
-    expected_url = ("https://ded-sec.space/Test/DedSec-Project-Website/" if rel == "index.html"
-                    else "https://ded-sec.space/Test/DedSec-Project-Website/" + quote(rel, safe="/"))
+    expected_url = public_root if rel == "index.html" else public_root + quote(rel, safe="/")
     required = (
         "DEDSEC_TEST_SOCIAL_START", "DEDSEC_TEST_SOCIAL_END",
         'property="og:title"', 'property="og:description"',
@@ -346,9 +347,9 @@ for page in [ROOT / "index.html", *imported, ROOT / "TikDev.html"]:
     if markup.count("DEDSEC_TEST_SOCIAL_START") != 1:
         errors.append("Social preview duplicated or missing: " + rel)
     if f'property="og:url" content="{expected_url}"' not in markup:
-        errors.append("Social preview points away from Test: " + rel)
+        errors.append("Incorrect production social preview URL: " + rel)
     if f'property="og:image" content="{social_image}"' not in markup:
-        errors.append("Shared social preview image does not point to Test: " + rel)
+        errors.append("Incorrect production social preview image: " + rel)
     if not any("description" in tag.lower() and "name=" in tag.lower() for tag in re.findall(r"<meta[^>]*>", markup, flags=re.I)):
         errors.append("Missing static page description: " + rel)
 if ":not(#dedsec-theme-specificity)" not in import_css:
@@ -423,7 +424,7 @@ if 'color:var(--space-link)!important' not in css or 'color:var(--space-link)!im
     errors.append("Navbar action colors must follow the shared theme palette")
 if not all(x in ui for x in ('function prefGet(', 'function prefSave(', 'prefSave("theme",theme)', 'prefSave("language",language)')):
     errors.append("Root theme and language preferences must persist between visits")
-if not all(x in import_js for x in ('function prefGet(', 'function prefSave(', 'prefSave("theme",mode)', 'prefSave("language",lang)', 'location.replace(languageHref')):
+if not all(x in import_js for x in ('function prefGet(', 'function prefSave(', 'prefSave("theme",mode)', 'prefSave("language",lang)', 'location.replace(languageDestination(languageHref,saved))', 'function languageDestination(', 'url.search=location.search', 'url.hash=location.hash')):
     errors.append("Imported guides must remember themes and route to preferred language")
 if any(x in ui for x in ('bookmarks', 'data-bookmark', 'Saved Lessons', 'localPut(', 'localGet(')):
     errors.append("Saved Lessons and bookmark code must remain removed")
@@ -441,8 +442,8 @@ if not (REPO_ROOT / "scripts/audit_knowledge.py").exists():
     errors.append("Per-document and per-line archive auditor missing")
 if not all(k in galaxy for k in ('--space-ink:#fff', '--space-ink:#111', '--space-dim:rgba(0,0,0,.64)')):
     errors.append("Theme background contrast and dark overlay must match the Win95 palette")
-if 'APP_ICONS[key]' not in ui or 'class="pixel-glyph"' not in ui or 'assets/refinement.css' not in html:
-    errors.append("Colorful theme-adapted pixel icons are missing")
+if not all(marker in ui for marker in ('APP_ICONS[key]', 'class="pixel-glyph original-pixel-art"', 'APP_ICONS.cookies', 'APP_ICONS.forum', 'APP_ICONS.articles', 'shape-rendering="crispEdges"', 'stroke="currentColor"', 'hardwareGlyph(key)', 'HARDWARE_GLYPHS[key]')) or 'assets/refinement.css' not in html:
+    errors.append("Full-color homepage artwork or hardware glyphs are missing")
 if "var(--space-stars)" not in galaxy or "background-attachment:fixed!important" not in galaxy:
     errors.append("Shared SVG star background must avoid fixed-scroll mobile repaints")
 for svg_name in ("starfield-dark.svg", "starfield-light.svg"):
