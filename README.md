@@ -5,6 +5,8 @@
 
 This repository contains the bilingual DedSec Project website, the programming and troubleshooting knowledge library, and the tools that build and audit the site. This is the production source repository for [ded-sec.space](https://ded-sec.space/). Cloudflare builds and audits the `main` profile into `.site-publish` on each main-branch update; generated root folders have been removed from source control and are recreated only in the build output. Test and backup repositories remain separate.
 
+[Android downloads](https://github.com/dedsec1121fk/DedSec/tree/main/Apps/Android) · DedSec Launcher 3.3.132 ARM64 TEST shows gray icons for nine optional apps. Choose a repository download or open F-Droid. Developer Base now includes Android Savior.py in English and Greek.
+
 <details><summary><strong>Files and folders explained</strong></summary>
 
 | Path | What it contains and when to edit it |
@@ -74,6 +76,8 @@ Run `python3 scripts/validate.py` and `python3 -m unittest discover -s scripts -
 <summary><strong>Ελληνικά</strong></summary>
 
 Το αποθετήριο περιέχει τη δίγλωσση ιστοσελίδα DedSec Project, τη βιβλιοθήκη προγραμματισμού και αντιμετώπισης προβλημάτων, καθώς και τα εργαλεία δημιουργίας και ελέγχου. Αποτελεί την πηγή της παραγωγικής ιστοσελίδας [ded-sec.space](https://ded-sec.space/). Το Cloudflare δημιουργεί και ελέγχει το προφίλ `main` στον φάκελο `.site-publish` σε κάθε ενημέρωση του main· οι παραγόμενοι φάκελοι αφαιρέθηκαν από το repository και αναδημιουργούνται μόνο στην έξοδο build. Test και backup παραμένουν ξεχωριστά.
+
+[Εφαρμογές Android](https://github.com/dedsec1121fk/DedSec/tree/main/Apps/Android) · Ο DedSec Launcher 3.3.132 ARM64 TEST εμφανίζει γκρι εικονίδια για εννέα προαιρετικές εφαρμογές. Επίλεξε λήψη από το αποθετήριο ή άνοιξε το F-Droid. Η Βάση Προγραμματιστή περιλαμβάνει πλέον το Android Savior.py στα ελληνικά και στα αγγλικά.
 
 <details><summary><strong>Τι περιέχουν τα αρχεία και οι φάκελοι</strong></summary>
 

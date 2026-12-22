@@ -23,11 +23,13 @@ class AppsCatalogue(unittest.TestCase):
     def test_every_locale_has_same_public_packages_and_guides(self):
         manifest = json.loads((ROOT / "apps-downloads.json").read_text())
         rows = manifest["assets"]
-        self.assertEqual(len(rows), 25)
-        self.assertEqual(sum(a["platform"] == "Android" for a in rows), 10)
+        self.assertEqual(len(rows), 29)
+        self.assertEqual(sum(a["platform"] == "Android" for a in rows), 14)
         self.assertEqual(sum(a["platform"] == "Linux" for a in rows), 15)
+        assert {"File Explorer", "Android Savior", "Anti-Virus", "DedSec Scripts Reader"} <= {a["label"] for a in rows}
+        self.assertEqual(rows[0]["version"],manifest["launcherVersion"])
         expected = [a["url"] for a in rows]
-        self.assertEqual(len(set(expected)), 25)
+        self.assertEqual(len(set(expected)), 29)
         for a in rows:
             self.assertEqual(a["url"], "https://github.com/dedsec1121fk/DedSec/releases/download/" + manifest["releaseTag"] + "/" + a["filename"])
             self.assertRegex(a["sha256"], r"^[0-9a-f]{64}$")
@@ -41,7 +43,7 @@ class AppsCatalogue(unittest.TestCase):
                 parser = Links()
                 parser.feed(block)
                 self.assertEqual(parser.urls, expected)
-                self.assertEqual(block.count('class="tool-item"'), 25)
+                self.assertEqual(block.count('class="tool-item"'), 29)
                 for a in rows:
                     self.assertIn(a["sha256"], block)
                     self.assertIn((a["description"], a["descriptionGr"]), parser.translations)
