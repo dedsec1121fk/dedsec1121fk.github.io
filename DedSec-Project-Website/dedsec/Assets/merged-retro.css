@@ -799,3 +799,6 @@ html body:is(.merged-dark,.merged-light) > .merged-topbar #merged-lang{font-size
 
 /* Slightly fuller crescent, same four icon sizes. */
 html body:is(.merged-dark,.merged-light) > .merged-topbar #merged-theme svg path[fill="currentColor"]{stroke:currentColor!important;stroke-width:1.25px!important;stroke-linejoin:round!important}
+
+/* Match the final transparent introduction before deferred navigation starts. */
+html body .page-content :is(.page-header,.guide-header,.intro-section,.guide-hero):not(#dedsec-theme-specificity):not(#dedsec-intro){background:transparent!important;border:0!important;box-shadow:none!important}

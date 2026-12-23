@@ -57,7 +57,34 @@ async function finish(){if(done||finishing||!domReady)return;if(document.getElem
 }
 
 window.DedSecBoot={progress(ratio){state.search=Math.max(state.search,Math.min(1,ratio));resources();},ready:finish};
-const bodyObserver=new MutationObserver(()=>{install();if(document.body)bodyObserver.disconnect();});bodyObserver.observe(root,{childList:true,subtree:true});install();draw(4);
+// Apply the saved palette before the first paint, including repeat visits.
+function primeImportedPage(){
+ const body=document.body;
+ if(!body||!document.querySelector('link[href*="Assets/merged-retro.css"]'))return;
+ body.classList.remove('dark-theme','light-theme','merged-dark','merged-light');
+ body.classList.add('merged-'+mode,mode+'-theme');
+ if(!document.getElementById('dedsec-refinement-style')){
+  const sheet=document.createElement('link');
+  sheet.id='dedsec-refinement-style';sheet.rel='stylesheet';
+  sheet.href=new URL('refinement.css',assets).href;
+  sheet.setAttribute('blocking','render');
+  document.head.appendChild(sheet);
+ }
+ const setLogo=()=>{
+  const logo=document.querySelector('.merged-brand img');
+  if(!logo)return false;
+  const src=logo.getAttribute('src')||'';
+  const next=src.replace(/(?:Black|White)(?=(?:%20| )Purple(?:%20| )Butterfly(?:%20| )Logo\.jpeg)/i,mode==='light'?'White':'Black');
+  if(src!==next)logo.setAttribute('src',next);
+  return true;
+ };
+ if(!setLogo()&&document.readyState==='loading'){
+  const observer=new MutationObserver(()=>{if(setLogo())observer.disconnect();});
+  observer.observe(body,{childList:true,subtree:true});
+  document.addEventListener('DOMContentLoaded',()=>observer.disconnect(),{once:true});
+ }
+}
+const bodyObserver=new MutationObserver(()=>{if(document.body){bodyObserver.disconnect();primeImportedPage();install();}});bodyObserver.observe(root,{childList:true,subtree:true});if(document.body){bodyObserver.disconnect();primeImportedPage();}install();draw(4);
 document.addEventListener('load',e=>{if(e.target.matches?.('script[src],link[rel=stylesheet]')){e.target.dataset.bootLoaded='1';resources();finish();}},true);
 document.addEventListener('error',e=>{if(e.target.matches?.('script[src],link[rel=stylesheet]')){try{if([location.origin,assets.origin].includes(new URL(e.target.src||e.target.href).origin)){state.errors.push('resource '+(e.target.src||e.target.href));failure('critical resource');}}catch(ignore){}}},true);
 function measureHeader(){
