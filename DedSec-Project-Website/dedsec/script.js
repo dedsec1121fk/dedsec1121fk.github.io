@@ -1725,7 +1725,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
         } catch (_) {}
-        fetch('https://api.github.com/repos/dedsec1121fk/DedSec', {
+        fetch('https://api.github.com/repos/dedsec1121fk/DedSec-Project', {
             headers: { 'Accept': 'application/vnd.github+json' }
         })
             .then((response) => response.ok ? response.json() : Promise.reject(new Error('GitHub API unavailable')))

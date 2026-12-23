@@ -408,7 +408,7 @@ if "#dedsec-cookie-manage{position:static!important" not in galaxy:
     errors.append("Cookie settings must not float over reading pages")
 if not all(value in import_js for value in ('new URL("cookie-consent.js",sharedAssets)', 'var sharedAssets=', '"../../assets/"', '"../assets/"')):
     errors.append("Imported pages must load shared consent controller")
-if not all(x in ui for x in ('data-github-count="stars"', 'data-github-count="forks"', 'GitHub snapshot', '914</strong>', '380</strong>', 'https://api.github.com/repos/dedsec1121fk/DedSec', 'window.DedSecCookies.allowOptional()', 'function sectionIntro(', 'var categoryIntro=')):
+if not all(x in ui for x in ('data-github-count="stars"', 'data-github-count="forks"', 'GitHub snapshot', '914</strong>', '380</strong>', 'https://api.github.com/repos/dedsec1121fk/DedSec-Project', 'window.DedSecCookies.allowOptional()', 'function sectionIntro(', 'var categoryIntro=')):
     errors.append("Offline GitHub stat fallback, consent-gated live refresh or archive subtitles missing")
 if 'data-optional-src="https://img.shields.io' in ui:
     errors.append("GitHub stats must not rely on optional badge images to render counts")

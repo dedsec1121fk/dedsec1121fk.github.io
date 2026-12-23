@@ -356,7 +356,7 @@ def build(target,out,base_override=None):
   ('# Private staging / no search indexing\nUser-agent: *\nDisallow: /\n' if target=='test' else '# DedSec Project public website\nUser-agent: *\nAllow: /\n')+
   '\nSitemap: '+url_for(discovery_base,'sitemap.xml')+'\n','utf8')
  nav=[('Home / Αρχική',''),('Installation / Εγκατάσταση','Pages/guide-for-installation.html'),('Tools / Εργαλεία','Pages/learn-about-the-tools.html'),('Assistance / Βοήθεια','Pages/assistance.html'),('FAQ / Συχνές ερωτήσεις','Pages/faq.html'),('TikDev','TikDev.html')]
- intro='''# DedSec Project — official bilingual website and learning library\n\n> DedSec Project provides a free Android/Termux and Linux toolkit, documentation, programming lessons, troubleshooting, and defensive security education. Public toolkit: https://github.com/dedsec1121fk/DedSec. Ethical and authorized use only.\n\n'''
+ intro='''# DedSec Project — official bilingual website and learning library\n\n> DedSec Project provides a free Android/Termux and Linux toolkit, documentation, programming lessons, troubleshooting, and defensive security education. Public toolkit: https://github.com/dedsec1121fk/DedSec-Project. Ethical and authorized use only.\n\n'''
  links='\n'.join('- ['+t+']('+url_for(discovery_base,p)+')' for t,p in nav)
  choices=[]
  for lang in ('en','el'):

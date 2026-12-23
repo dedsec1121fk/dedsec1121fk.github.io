@@ -31,7 +31,7 @@ class AppsCatalogue(unittest.TestCase):
         expected = [a["url"] for a in rows]
         self.assertEqual(len(set(expected)), 29)
         for a in rows:
-            self.assertEqual(a["url"], "https://github.com/dedsec1121fk/DedSec/releases/download/" + manifest["releaseTag"] + "/" + a["filename"])
+            self.assertEqual(a["url"], "https://github.com/dedsec1121fk/DedSec-Project/releases/download/" + manifest["releaseTag"] + "/" + a["filename"])
             self.assertRegex(a["sha256"], r"^[0-9a-f]{64}$")
         for locale in ("", "el"):
             with self.subTest(locale=locale):
