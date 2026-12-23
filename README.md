@@ -5,7 +5,7 @@
 
 This repository contains the bilingual DedSec Project website, the programming and troubleshooting knowledge library, and the tools that build and audit the site. This is the production source repository for [ded-sec.space](https://ded-sec.space/). Cloudflare builds and audits the `main` profile into `.site-publish` on each main-branch update; generated root folders have been removed from source control and are recreated only in the build output. Test and backup repositories remain separate.
 
-[Android downloads](https://github.com/dedsec1121fk/DedSec-Project/tree/main/Apps/Android) · DedSec Launcher 3.3.134 ARM64 shows gray icons for nine optional apps. Choose a repository download or open F-Droid. Developer Base now includes Android Savior.py in English and Greek.
+[Android downloads](https://github.com/dedsec1121fk/DedSec-Project/tree/main/Apps/Android) · DedSec Launcher 3.3.135 ARM64 shows gray icons for nine optional apps. The five Termux shortcuts share **Termux Family**. HeliBoard stays in **F-Droid Apps**. Tap a gray icon for alternatives and trade-offs. The launcher checks for updates on Sunday at 00:00 local time and retries missed checks. Choose Download, No or Later separately for the launcher, offline website and Save DedSec Project. Later reminds you in about 24 hours. Review pending downloads in Settings if notifications are off. Installing an APK still needs confirmation. Developer Base now includes Android Savior.py in English and Greek.
 
 <details><summary><strong>Files and folders explained</strong></summary>
 
@@ -77,7 +77,7 @@ Run `python3 scripts/validate.py` and `python3 -m unittest discover -s scripts -
 
 Το αποθετήριο περιέχει τη δίγλωσση ιστοσελίδα DedSec Project, τη βιβλιοθήκη προγραμματισμού και αντιμετώπισης προβλημάτων, καθώς και τα εργαλεία δημιουργίας και ελέγχου. Αποτελεί την πηγή της παραγωγικής ιστοσελίδας [ded-sec.space](https://ded-sec.space/). Το Cloudflare δημιουργεί και ελέγχει το προφίλ `main` στον φάκελο `.site-publish` σε κάθε ενημέρωση του main· οι παραγόμενοι φάκελοι αφαιρέθηκαν από το repository και αναδημιουργούνται μόνο στην έξοδο build. Test και backup παραμένουν ξεχωριστά.
 
-[Εφαρμογές Android](https://github.com/dedsec1121fk/DedSec-Project/tree/main/Apps/Android) · Ο DedSec Launcher 3.3.134 ARM64 εμφανίζει γκρι εικονίδια για εννέα προαιρετικές εφαρμογές. Επίλεξε λήψη από το αποθετήριο ή άνοιξε το F-Droid. Η Βάση Προγραμματιστή περιλαμβάνει πλέον το Android Savior.py στα ελληνικά και στα αγγλικά.
+[Εφαρμογές Android](https://github.com/dedsec1121fk/DedSec-Project/tree/main/Apps/Android) · Ο DedSec Launcher 3.3.135 ARM64 εμφανίζει γκρι εικονίδια για εννέα προαιρετικές εφαρμογές. Οι πέντε συντομεύσεις Termux βρίσκονται στο **Termux Family**. Το HeliBoard μένει στο **F-Droid Apps**. Πάτησε γκρι εικονίδιο για πλεονεκτήματα και μειονεκτήματα. Ο έλεγχος γίνεται κάθε Κυριακή στις 00:00 τοπική ώρα και επαναλαμβάνεται αν χαθεί. Επίλεξε Λήψη, Όχι ή Αργότερα χωριστά για launcher, τοπικό ιστότοπο και Save DedSec Project. Η υπενθύμιση έρχεται περίπου σε 24 ώρες. Αν έκλεισες τις ειδοποιήσεις, δες τις εκκρεμείς λήψεις στις ρυθμίσεις. Η εγκατάσταση APK χρειάζεται επιβεβαίωση. Η Βάση Προγραμματιστή περιλαμβάνει πλέον το Android Savior.py στα ελληνικά και στα αγγλικά.
 
 <details><summary><strong>Τι περιέχουν τα αρχεία και οι φάκελοι</strong></summary>
 
