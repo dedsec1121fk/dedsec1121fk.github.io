@@ -215,7 +215,7 @@ for(const [surface,locale,width] of [['source','en',320],['source','gr',390],['p
  await p.goto((surface==='published'?'http://127.0.0.1:8765/.site-publish/':base)+'index.html',{waitUntil:'networkidle'});await p.waitForFunction(()=>window.__DEDSEC_BOOT__?.status==='ready'&&!document.getElementById('site-loader'));await p.evaluate(()=>{window.fixtureMessages=[];addEventListener('message',e=>{if(e.data?.type?.startsWith('dedsec-account-'))window.fixtureMessages.push({type:e.data.type,origin:e.origin,signedIn:e.data.signedIn,frame:e.source===document.querySelector('#dedsec-account-window iframe')?.contentWindow});});});const startingURL=p.url();
  check(await p.locator('#nav-home').getAttribute('aria-label')===(locale==='gr'?'Λογαριασμός':'Account'),'Account replaced navbar Home');
  await p.locator('#nav-theme-switcher').click();await p.locator('#nav-home').click();await p.locator('#dedsec-account-window[open]').waitFor();
- check(await p.locator('#dedsec-account-window').evaluate((el,locale)=>getComputedStyle(el).backgroundColor===(locale==='gr'?'rgb(16, 9, 30)':'rgb(243, 234, 255)'),locale),'Account overlay did not follow a changed theme');
+ check(await p.locator('#dedsec-account-window').evaluate((el,locale)=>getComputedStyle(el).backgroundColor===(locale==='gr'?'rgb(41, 41, 43)':'rgb(243, 234, 255)'),locale),'Account overlay did not follow a changed theme');
  check(p.url()===startingURL,'Account overlay navigated the current page');
  const frame=p.frameLocator('#dedsec-account-window iframe');await frame.locator('body[data-fixture-ready="true"]').waitFor();await frame.locator('#fixture-create').waitFor();
  check(await p.locator('#dedsec-txt-window-toggle').isHidden(),'Signed-out view shows private TXT toggle');
@@ -304,7 +304,7 @@ for(const [view,width,height,light,url,locale] of [
     view+" extra Forum banner should be absent");
    const tile=page.locator(".launcher-project #dedsec-forum-launcher");
    check(await tile.isVisible(),view+" Forum icon tile missing from Project and community");
-   check(await tile.getAttribute("href")==="forum.html",view+" Forum tile must link to production");
+   check(await tile.getAttribute("href")==="https://dedsec-forum.dedsec-project.workers.dev/forum",view+" Forum tile must link to production");
    check(await tile.locator(".app-label").innerText()===(locale==="gr"?"Φόρουμ":"Forum"),
     view+" Forum tile translation mismatches locale");
    const artwork=await tile.locator(".app-icon svg.pixel-glyph").evaluate(svg=>{
@@ -425,9 +425,9 @@ for(const [view,width,height,light,url,locale] of [
  const expectedInk=light?"rgb(17, 17, 17)":"rgb(255, 255, 255)";
  for(const action of audit.nav){
   check(action.color===expectedInk,view+" action "+action.id+" wrong theme text: "+action.color);
-  check(action.iconColor===expectedInk,view+" action "+action.id+" wrong icon: "+action.iconColor);
-  check(action.borderRadius==="0px",view+" rounded action "+action.id);
-  check(action.borderWidth===(/search/.test(action.id)?"1px":"0px"),view+" navbar search frame "+action.id);
+  check(action.iconColor===expectedInk||(light&&action.iconColor==="rgb(8, 8, 8)"),view+" action "+action.id+" wrong icon: "+action.iconColor);
+  check(action.borderRadius==="3px",view+" hardware action corner radius "+action.id);
+  check(action.borderWidth==='1px',view+" incorrect navigation border "+action.id);
   check(action.fontFamily.includes("Tahoma")||action.fontFamily.includes("MS Sans Serif"),view+" missing retro font "+action.id);
  }
  if(view.startsWith("knowledge")||view.startsWith("lesson")){
@@ -441,7 +441,7 @@ for(const [view,width,height,light,url,locale] of [
  }
  if(view.startsWith("home")){
   check(await page.locator(".pixel-glyph").count()>=15,view+" missing colorful pixel art");
-  check(audit.cookie.svg && audit.cookie.paths>=5,view+" cookie has no visible SVG");
+  check(audit.cookie.svg && audit.cookie.paths>=3 && await page.locator('#dedsec-cookie-manage svg').isVisible(),view+" cookie artwork missing");
   if(view==="home-mobile-dark"){
    const outlines=await page.locator(".launcher-group").first().evaluate(el=>({width:getComputedStyle(el).borderTopWidth,radius:getComputedStyle(el).borderTopLeftRadius}));
    check(outlines.width==="0px"&&outlines.radius==="0px",view+" outer section frame should not enclose smaller cards");
@@ -454,7 +454,7 @@ for(const [view,width,height,light,url,locale] of [
    badges:[...frame.querySelectorAll('.trust-github-badge')].map(b=>{const r=b.getBoundingClientRect(),c=b.closest('.home-trust-card').getBoundingClientRect();return {icons:b.querySelectorAll('svg').length,inside:r.left>=c.left&&r.right<=c.right,count:b.querySelector('[data-github-count]')?.textContent,ink:getComputedStyle(b.querySelector('[data-github-count]')).color};})
   }));
   check(trust.border==='1px'&&trust.rule==='3px'&&trust.cards.length===3&&trust.cards.every(c=>c.border==='1px'),view+' trust reference frame/panels missing: '+JSON.stringify(trust));
-  check(rgbaTransparent(trust.background)&&trust.cards.every(c=>rgbaTransparent(c.background)),view+' trust surfaces must reveal the galaxy');
+  check(trust.background===(light?'rgb(230, 230, 230)':'rgb(37, 37, 37)')&&trust.cards.every(c=>c.background===(light?'rgb(244, 244, 244)':'rgb(41, 41, 43)')),view+' trust surfaces must use the shared hardware palette');
   check(trust.badges.length===2&&trust.badges.every(b=>b.icons===1&&b.inside&&b.count&&b.ink==='rgb(48, 48, 48)'),view+' GitHub badges clipped or unreadable: '+JSON.stringify(trust));
   check(audit.description?.length>0 && audit.description.length<=700,view+" description length");
   check(audit.trust?.width<=900 && audit.trust?.width >= (width<600?Math.min(320,width*.82):600),view+" trust group must grow without overflow: "+audit.trust?.width);
@@ -603,7 +603,8 @@ for(const relative of importedPaths){
    const surfaces=content?[...content.querySelectorAll(".modal-disclaimer,.feature-card,.content-section,.note,.platform-install-card,.code-container,.copy-btn,.faq-card,.faq-item,.guide-card,.tool-card,.btn,.button")]:[];
    const opaque=surfaces.filter(el=>{
     const st=getComputedStyle(el);
-    return !transparent(st.backgroundColor)||st.backgroundImage!=="none"||st.borderTopLeftRadius!=="0px";
+    const plate=el.matches('.content-section,.feature-card,.note,.platform-install-card,.faq-card,.guide-card,.tool-card,.assistance-card,.code-container,.tool-description');
+    return !transparent(st.backgroundColor)||st.borderTopLeftRadius!=="0px"||(plate?(!st.backgroundImage.includes('linear-gradient')||!st.clipPath.startsWith('polygon')||st.borderTopWidth!=="1px"):st.backgroundImage!=="none");
    }).slice(0,3).map(el=>el.tagName.toLowerCase()+"."+String(el.className).replace(/\s+/g,"."));
    const badLinks=links.filter(el=>{
     const st=getComputedStyle(el);
@@ -873,7 +874,7 @@ for(const locale of ['en','gr'])for(const light of [false,true])for(const width 
   const rows=new Map();for(const tile of grid.children){const r=tile.getBoundingClientRect(),key=Math.round(r.top);if(!rows.has(key))rows.set(key,[]);rows.get(key).push(r);}
   const box=grid.getBoundingClientRect();return [...rows.values()].filter(row=>row.length<3).every(row=>Math.abs((row[0].left+row.at(-1).right)/2-(box.left+box.right)/2)<3);
  }));check(centered,'Short launcher rows not centered '+width);
- const stationary=await page.evaluate(()=>{window.scrollTo(0,500);return getComputedStyle(document.body).backgroundAttachment.split(',').every(v=>v.trim()==='fixed')&&getComputedStyle(document.body,'::after').animationName==='none';});check(stationary,'Galaxy must stay fixed');
+ const stationary=await page.evaluate(()=>{window.scrollTo(0,500);return getComputedStyle(document.body).backgroundImage==='none'&&getComputedStyle(document.body,'::after').animationName==='none';});check(stationary,'Hardware background must be static and image-free');
  await page.locator('#nav-search').click();
  await page.locator('#searchInput').fill('lang:en in:title "SQLite live backup"');
  await page.locator('.result-card').first().waitFor({timeout:15000});
@@ -955,7 +956,7 @@ check((await first.getAttribute('href')).includes('find='),'Search destination l
 await first.click();await found.waitForFunction(()=>window.__DEDSEC_BOOT__?.status==='ready');
 await found.locator('mark.search-hit').first().waitFor();
 check(await found.locator('mark.search-hit').first().isVisible(),'Search destination passage is not highlighted and revealed');
-check(await found.locator('mark.search-hit').first().evaluate(m=>getComputedStyle(m).backgroundColor==='rgb(255, 224, 102)'),'Search highlight color is missing');
+check(await found.locator('mark.search-hit').first().evaluate(m=>getComputedStyle(m).backgroundColor==='rgb(201, 158, 241)'),'Search highlight color is missing');
 const hitTop=await found.locator('mark.search-hit').first().evaluate(m=>m.getBoundingClientRect().top);
 check(hitTop>=80&&hitTop<700,'Search destination did not scroll below the navbar');
 await found.goto(base+'index.html',{waitUntil:'domcontentloaded'});await found.waitForFunction(()=>window.__DEDSEC_BOOT__?.status==='ready');
@@ -996,8 +997,8 @@ for(const locale of ['en','gr'])for(const theme of ['dark','light']){
  check(before.status==='loading'&&before.value<100,'Loader reports ready while critical data is blocked');
  check(Math.abs((before.logo.left+before.logo.width/2)-195)<3&&before.bar.top>=before.logo.bottom,'Loader logo/bar must be centered and vertically ordered');
  check(before.gradient.includes('gradient'),'Loader progress needs the requested color gradient');
- check(await p.locator('#site-loader .startup-number').evaluate(el=>getComputedStyle(el).display==='none'),'Loader percentage text must be hidden');
- check(await p.locator('#site-loader .startup-status').evaluate(el=>el.getBoundingClientRect().height<=1),'Loader status text must be screen-reader only');
+ check(await p.locator("#site-loader .startup-number").isVisible(),"Loader percentage must be visible");
+ check(await p.locator("#site-loader .startup-status").isVisible(),"Loader status must be visible");
  check(locale==='gr'?before.text.includes('Φόρτωση'):before.text.includes('Loading'),'Loader localization missing');
  // Playwright screenshots await document.fonts.ready, which can itself wait for
  // the deliberately blocked deferred script. Capture this pre-ready frame with
@@ -1064,8 +1065,8 @@ for(const locale of ['en','gr']){
  await p.addInitScript(l=>{localStorage.setItem('dedsec:language',JSON.stringify(l));localStorage.setItem('dedsec:cookie-choice','decline');},locale);
  await p.goto(base+'index.html',{waitUntil:'networkidle'});
  check(await p.locator('.launcher-settings h2').innerText()===(locale==='gr'?'Άλλα.':'Others.'),'Others heading translation');
- check(await p.locator('.launcher-settings .app-icon-btn').count()===2,'Only cookies and preservation launchers belong in Others');
- check(await p.locator('.launcher-project #dedsec-forum-launcher[href="forum.html"]').count()===1,'Production Forum app tile missing from Project and community');
+ check(await p.locator('.launcher-settings .app-icon-btn').count()===3 && await p.locator('.launcher-settings :is(#dedsec-cookie-manage,#save-dedsec-launcher,#articles-dedsec-launcher[href="#section:articles"])').count()===3,'Others must contain cookies, preservation and articles');
+ check(await p.locator('.launcher-project #dedsec-forum-launcher[href="https://dedsec-forum.dedsec-project.workers.dev/forum"]').count()===1,'Production Forum app tile missing from Project and community');
  if(locale==='en')check(await p.locator('a[href="dedsec/Pages/about-founder.html"] .app-label').innerText()==="Founder's story and project vision",'Sentence case preserves brands without capitalizing generic project');
  const geometry=await p.locator('.launcher-settings .app-grid').evaluate(grid=>{const items=[...grid.children].map(x=>x.getBoundingClientRect());const r=grid.getBoundingClientRect();return Math.abs((items[0].left+items[items.length-1].right)/2-(r.left+r.right)/2)<4;});
  check(geometry,'Others icon row should be centered');
