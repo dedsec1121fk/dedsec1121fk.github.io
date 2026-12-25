@@ -5,7 +5,15 @@
 
 This repository contains the bilingual DedSec Project website, the programming and troubleshooting knowledge library, and the tools that build and audit the site. This is the production source repository for [ded-sec.space](https://ded-sec.space/). Cloudflare builds and audits the `main` profile into `.site-publish` on each main-branch update; generated root folders have been removed from source control and are recreated only in the build output. Test and backup repositories remain separate.
 
-[Android downloads](https://github.com/dedsec1121fk/DedSec-Project/tree/main/Apps/Android) · DedSec Launcher 3.3.138 ARM64 shows gray icons for nine optional apps. Long-press a widget to move it. Drag a handle to resize it from that edge. Only supported edges show handles. In Settings, choose Reset Home and drawer to rebuild folders after restoring a backup. This makes hidden apps visible again. CELL shows actual download and upload rates in bytes per second. The five Termux shortcuts share **Termux Family**. **F-Droid Apps** contains F-Droid, Thunderbird, HeliBoard and Unstoppable Wallet. The wallet is an optional shortcut. Tap it to install from the repository or F-Droid, or choose **Uninstall** to remove the shortcut. Loading Screen has been removed from the launcher. The launcher checks for updates on Sunday at 00:00 local time and retries missed checks. Choose Download, No or Later separately for the launcher, offline website and Save DedSec Project. Later reminds you in about 24 hours. Review pending downloads in Settings if notifications are off. Installing an APK still needs confirmation. Developer Base now includes Android Savior.py in English and Greek.
+[Android downloads](https://github.com/dedsec1121fk/DedSec-Project/tree/main/Apps/Android) · DedSec Launcher 3.3.139 ARM64 shows gray icons for nine optional apps.
+
+Long-press a widget to move it. Drag one of the handles to resize it.
+
+**Missing the Unstoppable Wallet shortcut?** Choose **Settings → Reset icon positions**. This resets icon positions and restores the shortcut in Favorites, Pre-Installed Apps and F-Droid Apps. It keeps your other favorites and folders. **Reset Home and drawer** also restores the shortcut, rebuilds the layout and makes hidden apps visible again. Neither option installs the wallet.
+
+CELL shows actual download and upload rates in bytes per second. The five Termux shortcuts share **Termux Family**. **F-Droid Apps** contains F-Droid, Thunderbird, HeliBoard and Unstoppable Wallet. The wallet is an optional shortcut. Tap it to install from the repository or F-Droid, or choose **Uninstall** to remove the shortcut.
+
+The launcher checks for updates on Sunday at 00:00 local time and retries missed checks. Choose Download, No or Later separately for the launcher, offline website and Save DedSec Project. Later reminds you in about 24 hours. Review pending downloads in Settings if notifications are off. Installing an APK still needs confirmation. Developer Base now includes Android Savior.py in English and Greek.
 
 <details><summary><strong>Files and folders explained</strong></summary>
 
@@ -77,7 +85,15 @@ Run `python3 scripts/validate.py` and `python3 -m unittest discover -s scripts -
 
 Το αποθετήριο περιέχει τη δίγλωσση ιστοσελίδα DedSec Project, τη βιβλιοθήκη προγραμματισμού και αντιμετώπισης προβλημάτων, καθώς και τα εργαλεία δημιουργίας και ελέγχου. Αποτελεί την πηγή της παραγωγικής ιστοσελίδας [ded-sec.space](https://ded-sec.space/). Το Cloudflare δημιουργεί και ελέγχει το προφίλ `main` στον φάκελο `.site-publish` σε κάθε ενημέρωση του main· οι παραγόμενοι φάκελοι αφαιρέθηκαν από το repository και αναδημιουργούνται μόνο στην έξοδο build. Test και backup παραμένουν ξεχωριστά.
 
-[Εφαρμογές Android](https://github.com/dedsec1121fk/DedSec-Project/tree/main/Apps/Android) · Ο DedSec Launcher 3.3.138 ARM64 εμφανίζει γκρι εικονίδια για εννέα προαιρετικές εφαρμογές. Κράτησε πατημένο ένα widget για μετακίνηση. Για αλλαγή μεγέθους σύρε μία από τις λαβές που εμφανίζονται στις διαθέσιμες πλευρές. Στις Ρυθμίσεις επίλεξε Επαναφορά αρχικής και συρταριού για επαναφορά φακέλων μετά από αντίγραφο ασφαλείας. Οι κρυφές εφαρμογές θα εμφανιστούν ξανά. Το CELL δείχνει ταχύτητα λήψης και αποστολής σε byte ανά δευτερόλεπτο. Οι πέντε συντομεύσεις Termux βρίσκονται στο **Termux Family**. Στον φάκελο **F-Droid Apps** θα βρεις F-Droid, Thunderbird, HeliBoard και Unstoppable Wallet. Το πορτοφόλι είναι προαιρετικό. Πάτησε τη συντόμευση για εγκατάσταση από το αποθετήριο ή το F-Droid ή επίλεξε **Απεγκατάσταση** για να αφαιρέσεις τη συντόμευση. Το Loading Screen αφαιρέθηκε από τον launcher. Ο έλεγχος γίνεται κάθε Κυριακή στις 00:00 τοπική ώρα και επαναλαμβάνεται αν χαθεί. Επίλεξε Λήψη, Όχι ή Αργότερα χωριστά για launcher, τοπικό ιστότοπο και Save DedSec Project. Η υπενθύμιση έρχεται περίπου σε 24 ώρες. Αν έκλεισες τις ειδοποιήσεις, δες τις εκκρεμείς λήψεις στις ρυθμίσεις. Η εγκατάσταση APK χρειάζεται επιβεβαίωση. Η Βάση Προγραμματιστή περιλαμβάνει πλέον το Android Savior.py στα ελληνικά και στα αγγλικά.
+[Εφαρμογές Android](https://github.com/dedsec1121fk/DedSec-Project/tree/main/Apps/Android) · Ο DedSec Launcher 3.3.139 ARM64 εμφανίζει γκρι εικονίδια για εννέα προαιρετικές εφαρμογές.
+
+Κράτησε πατημένο ένα widget για να το μετακινήσεις. Για αλλαγή μεγέθους σύρε μία από τις λαβές του.
+
+**Λείπει η συντόμευση του Unstoppable Wallet;** Επίλεξε **Ρυθμίσεις → Επαναφορά θέσεων εικονιδίων**. Η συντόμευση επιστρέφει στα Αγαπημένα, στις Προεγκατεστημένες εφαρμογές και στον φάκελο F-Droid Apps. Τα εικονίδια αλλάζουν θέση, αλλά διατηρείς τα υπόλοιπα αγαπημένα και τους φακέλους σου. Η **Επαναφορά αρχικής και συρταριού** επαναφέρει επίσης τη συντόμευση, δημιουργεί ξανά τη διάταξη και εμφανίζει τις κρυφές εφαρμογές. Καμία επιλογή δεν εγκαθιστά το πορτοφόλι.
+
+Το CELL δείχνει ταχύτητα λήψης και αποστολής σε byte ανά δευτερόλεπτο. Οι πέντε συντομεύσεις Termux βρίσκονται στο **Termux Family**. Στον φάκελο **F-Droid Apps** θα βρεις F-Droid, Thunderbird, HeliBoard και Unstoppable Wallet. Το πορτοφόλι είναι προαιρετικό. Πάτησε τη συντόμευση για εγκατάσταση από το αποθετήριο ή το F-Droid ή επίλεξε **Απεγκατάσταση** για να αφαιρέσεις τη συντόμευση.
+
+Ο έλεγχος γίνεται κάθε Κυριακή στις 00:00 τοπική ώρα και επαναλαμβάνεται αν χαθεί. Επίλεξε Λήψη, Όχι ή Αργότερα χωριστά για launcher, τοπικό ιστότοπο και Save DedSec Project. Η υπενθύμιση έρχεται περίπου σε 24 ώρες. Αν έκλεισες τις ειδοποιήσεις, δες τις εκκρεμείς λήψεις στις ρυθμίσεις. Η εγκατάσταση APK χρειάζεται επιβεβαίωση. Η Βάση Προγραμματιστή περιλαμβάνει πλέον το Android Savior.py στα ελληνικά και στα αγγλικά.
 
 <details><summary><strong>Τι περιέχουν τα αρχεία και οι φάκελοι</strong></summary>
 
