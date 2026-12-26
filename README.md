@@ -5,7 +5,15 @@
 
 This repository contains the bilingual DedSec Project website, the programming and troubleshooting knowledge library, and the tools that build and audit the site. This is the production source repository for [ded-sec.space](https://ded-sec.space/). Cloudflare builds and audits the `main` profile into `.site-publish` on each main-branch update; generated root folders have been removed from source control and are recreated only in the build output. Test and backup repositories remain separate.
 
-[Android downloads](https://github.com/dedsec1121fk/DedSec-Project/tree/main/Apps/Android) · DedSec Launcher 3.3.139 ARM64 shows gray icons for nine optional apps.
+## Apps
+
+[ARM64 APK](https://github.com/dedsec1121fk/DedSec-Project/releases/download/apps-v3.3.140-test-51932764743/DedSec-Launcher-3.3.140-ARM64.apk) · [ARMv7 APK](https://github.com/dedsec1121fk/DedSec-Project/releases/download/apps-v3.3.140-test-51932764743/DedSec-Launcher-3.3.140-ARMv7.apk) · [DedSec Terminal](https://github.com/dedsec1121fk/DedSec-Project/releases/download/apps-v3.3.140-test-51932764743/DedSec-Terminal-0.1.apk) · [Portable Linux](https://github.com/dedsec1121fk/DedSec-Project/releases/download/apps-v3.3.140-test-51932764743/DedSecDesktop-Linux.tar.gz) · [Linux runtime](https://github.com/dedsec1121fk/DedSec-Project/releases/download/apps-v3.3.140-test-51932764743/dedsec-desktop-runtime_0.2.6_amd64.deb) · [Linux launcher](https://github.com/dedsec1121fk/DedSec-Project/releases/download/apps-v3.3.140-test-51932764743/dedsec-desktop_0.2.6_all.deb) · [Test coverage](https://github.com/dedsec1121fk/DedSec-Project/blob/main/Apps/Release-Notes/3.3.140-tests.md)
+
+Signed preview for Android 8 and later. Choose ARM64 for 64-bit ARM Android or ARMv7 for 32-bit ARM Android. Check the operating system, even on a 64-bit phone. If Android reports an invalid package, compare the file size and SHA-256, check free space and make sure the installed app uses the same signing certificate. Back up your data before reinstalling.
+
+Open Launcher Settings → Screen time and app pauses to pause launches for 15, 30 or 60 minutes or until midnight. Daily limits on installed apps use Android usage access. These controls cover launches through DedSec only. Running apps stay open. Termux Family is still available.
+
+[All apps](https://github.com/dedsec1121fk/DedSec-Project/tree/main/Apps) · DedSec Launcher 3.3.140 shows gray icons for nine optional apps.
 
 Long-press a widget to move it. Drag one of the handles to resize it.
 
@@ -85,7 +93,15 @@ Run `python3 scripts/validate.py` and `python3 -m unittest discover -s scripts -
 
 Το αποθετήριο περιέχει τη δίγλωσση ιστοσελίδα DedSec Project, τη βιβλιοθήκη προγραμματισμού και αντιμετώπισης προβλημάτων, καθώς και τα εργαλεία δημιουργίας και ελέγχου. Αποτελεί την πηγή της παραγωγικής ιστοσελίδας [ded-sec.space](https://ded-sec.space/). Το Cloudflare δημιουργεί και ελέγχει το προφίλ `main` στον φάκελο `.site-publish` σε κάθε ενημέρωση του main· οι παραγόμενοι φάκελοι αφαιρέθηκαν από το repository και αναδημιουργούνται μόνο στην έξοδο build. Test και backup παραμένουν ξεχωριστά.
 
-[Εφαρμογές Android](https://github.com/dedsec1121fk/DedSec-Project/tree/main/Apps/Android) · Ο DedSec Launcher 3.3.139 ARM64 εμφανίζει γκρι εικονίδια για εννέα προαιρετικές εφαρμογές.
+## Εφαρμογές
+
+[ARM64 APK](https://github.com/dedsec1121fk/DedSec-Project/releases/download/apps-v3.3.140-test-51932764743/DedSec-Launcher-3.3.140-ARM64.apk) · [ARMv7 APK](https://github.com/dedsec1121fk/DedSec-Project/releases/download/apps-v3.3.140-test-51932764743/DedSec-Launcher-3.3.140-ARMv7.apk) · [DedSec Terminal](https://github.com/dedsec1121fk/DedSec-Project/releases/download/apps-v3.3.140-test-51932764743/DedSec-Terminal-0.1.apk) · [Φορητό Linux](https://github.com/dedsec1121fk/DedSec-Project/releases/download/apps-v3.3.140-test-51932764743/DedSecDesktop-Linux.tar.gz) · [Linux runtime](https://github.com/dedsec1121fk/DedSec-Project/releases/download/apps-v3.3.140-test-51932764743/dedsec-desktop-runtime_0.2.6_amd64.deb) · [Linux launcher](https://github.com/dedsec1121fk/DedSec-Project/releases/download/apps-v3.3.140-test-51932764743/dedsec-desktop_0.2.6_all.deb) · [Τι ελέγχθηκε](https://github.com/dedsec1121fk/DedSec-Project/blob/main/Apps/Release-Notes/3.3.140-tests.md)
+
+Υπογεγραμμένη δοκιμαστική έκδοση για Android 8 ή νεότερο. Επίλεξε ARM64 για λειτουργικό ARM 64 bit ή ARMv7 για λειτουργικό ARM 32 bit, ακόμη και σε κινητό 64 bit. Σε σφάλμα μη έγκυρου πακέτου, έλεγξε μέγεθος αρχείου, SHA-256, ελεύθερο χώρο και αν η εγκατεστημένη εφαρμογή έχει την ίδια υπογραφή. Κράτησε αντίγραφα πριν από επανεγκατάσταση.
+
+Άνοιξε Ρυθμίσεις Launcher → Χρόνος οθόνης και παύση εφαρμογών για παύση 15, 30 ή 60 λεπτών ή μέχρι τα μεσάνυχτα. Τα ημερήσια όρια εγκατεστημένων εφαρμογών χρειάζονται πρόσβαση χρήσης. Ισχύουν μόνο για εκκινήσεις μέσω DedSec. Οι ανοιχτές εφαρμογές συνεχίζουν να λειτουργούν. Ο φάκελος Termux Family παραμένει διαθέσιμος.
+
+[Όλες οι εφαρμογές](https://github.com/dedsec1121fk/DedSec-Project/tree/main/Apps) · Ο DedSec Launcher 3.3.140 εμφανίζει γκρι εικονίδια για εννέα προαιρετικές εφαρμογές.
 
 Κράτησε πατημένο ένα widget για να το μετακινήσεις. Για αλλαγή μεγέθους σύρε μία από τις λαβές του.
 
