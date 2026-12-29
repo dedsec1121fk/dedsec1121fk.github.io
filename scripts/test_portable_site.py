@@ -39,7 +39,11 @@ def audit(out):
  for page in html_pages:
   rel=page.relative_to(out).as_posix()
   p=HeadLinks()
-  p.feed(page.read_text('utf8'))
+  markup=page.read_text('utf8')
+  if 'class="merged-footer"' in markup or rel.startswith('learn/'):
+   if '© 2024–2027 DedSec Project' not in markup:
+    errors.append((rel,'unexpected site copyright','expected 2024–2027'))
+  p.feed(markup)
   for label,found in [('canonical',p.canonical()),('og:title',p.find_meta('property','og:title')),('og:description',p.find_meta('property','og:description')),('og:url',p.find_meta('property','og:url')),('og:image',p.find_meta('property','og:image')),('twitter:image',p.find_meta('name','twitter:image')),('description',p.find_meta('name','description'))]:
    if len(found)!=1 or not found[0]:errors.append((rel,label,'missing or duplicate'))
   for field in ('og:url','og:image','twitter:image'):

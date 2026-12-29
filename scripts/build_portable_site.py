@@ -29,6 +29,7 @@ from urllib.parse import quote, urlsplit, unquote, parse_qsl, urlencode, urljoin
 
 BASE = Path(__file__).resolve().parents[1]
 SOURCE = BASE / 'DedSec-Project-Website'
+COPYRIGHT = '© 2024–2027 DedSec Project'
 PROFILES = {
  'main': ('dedsec1121fk/dedsec1121fk.github.io','https://ded-sec.space/'),
  'test': ('dedsec1121fk/Test','https://dedsec1121fk.github.io/Test/'),
@@ -116,6 +117,8 @@ def metadata(raw,output_rel,canonical_rel,base,profile,descriptive=None,image_pa
  return HEAD.sub(lambda m:'\n'+'\n'.join(block)+'\n'+m.group(0),raw,count=1)
 
 def localize_html(raw,output_rel,base,profile):
+ # Keep imported pages and their root aliases in sync with generated lessons.
+ raw=re.sub(r'(?<=<p>)© 2024[–-][0-9]{4} DedSec Project(?=\. All Rights Reserved\.</p>)',COPYRIGHT,raw)
  # Keep explicit Main Website/Backup Website links that point to the domain root.
  # Deep links to public documents should remain inside this deployment.
  path_pat=re.compile(r'((?:href|src)\s*=\s*["\'])(https://(?:ded-sec\.space|ded-sec\.online)/(?:Pages|Assistance|el/Pages|el/Assistance|Assets|Favicons|el/Assistance|el/Pages)/[^"\']+)(["\'])',re.I)
@@ -254,7 +257,7 @@ def create_article(out,base,language,row,index_by_path):
  <style>:root{{color-scheme:dark;--paper:#29292b;--ink:#fff;--link:#e4caff;--code:#29292b;--line:#8064af}}:root[data-theme=light]{{color-scheme:light;--paper:#fefbff;--ink:#111;--link:#4b246b;--code:#f0e8fa;--line:#705285}}html{{background:var(--paper);color:var(--ink);font:16px/1.65 Tahoma,"MS Sans Serif",sans-serif}}body{{max-width:860px;margin:0 auto;padding:1.2rem}}a{{color:var(--link)}}button{{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);padding:.5rem .75rem;cursor:pointer}}header{{display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap;padding:1rem 0;border-bottom:1px solid #44345c}}main{{padding-bottom:3rem}}h1,h2,h3{{line-height:1.28}}h1{{font-size:2rem}}h2{{margin-top:2rem}}pre{{white-space:pre;overflow:auto;padding:1rem;background:var(--code);border:1px solid var(--line)}}code{{overflow-wrap:anywhere}}blockquote{{border-left:3px solid #8f73c0;padding-left:1rem}}table{{display:block;overflow-x:auto}}img{{max-width:100%}}.back{{padding:.5rem .75rem;border:1px solid #8064af}}</style><link rel="stylesheet" href="../../assets/page-controls.css"><link rel="stylesheet" href="../../assets/account-shell.css"></head><body>
  <header><strong>DedSec Project</strong><button id="article-theme" type="button" aria-label="{'Εναλλαγή φωτεινού ή σκοτεινού θέματος' if language=='el' else 'Switch light or dark theme'}">☾ / ☀</button><a data-account-toggle="" href="#account" role="button" aria-label="{'Λογαριασμός' if language=='el' else 'Account'}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg></a></header>
  <main><h1>{esc(title)}</h1><p>{esc(desc)}</p><section>{content}</section></main>
- <footer>© 2024–2026 DedSec Project · <a href="../../index.html">{"Αρχική" if language=="el" else "Home"}</a> · <a href="https://github.com/dedsec1121fk/dedsec1121fk.github.io" target="_blank" rel="noopener noreferrer">{"Αποθετήριο Ιστοσελίδας" if language=="el" else "Website Repository"}</a></footer><script>document.getElementById('article-theme').addEventListener('click',function(){{var t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{{localStorage.setItem('dedsec:theme',JSON.stringify(t));}}catch(e){{}}}});</script><script src="../../assets/page-controls.js"></script><script src="../../assets/account-shell-config.js"></script><script src="../../assets/account-shell.js"></script></body></html>'''
+ <footer>{COPYRIGHT} · <a href="../../index.html">{"Αρχική" if language=="el" else "Home"}</a> · <a href="https://github.com/dedsec1121fk/dedsec1121fk.github.io" target="_blank" rel="noopener noreferrer">{"Αποθετήριο Ιστοσελίδας" if language=="el" else "Website Repository"}</a></footer><script>document.getElementById('article-theme').addEventListener('click',function(){{var t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{{localStorage.setItem('dedsec:theme',JSON.stringify(t));}}catch(e){{}}}});</script><script src="../../assets/page-controls.js"></script><script src="../../assets/account-shell-config.js"></script><script src="../../assets/account-shell.js"></script></body></html>'''
  raw=metadata(raw,file_rel,file_rel,base,'test' if '/Test/' in base else 'main',(title,desc),lang_hint=language)
  dst=out/file_rel;dst.parent.mkdir(parents=True,exist_ok=True);dst.write_text(raw,'utf8')
  return file_rel
